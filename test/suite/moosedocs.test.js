@@ -129,4 +129,31 @@ suite('MooseDocs preview', function () {
 		assert.ok(html.includes('<a href="ExplicitSSPRungeKutta.md" data-href="ExplicitSSPRungeKutta.md">ExplicitSSPRungeKutta</a>'),
 			'empty link');
 	});
+
+	test('listing block= and remove= on input files', () => {
+		const input = 'test/tests/kernels/simple_diffusion/simple_diffusion.i';
+		const listing = (settings) => {
+			const html = render(`!listing ${input} ${settings}`);
+			const code = /<code class="language-ini">([\s\S]*?)<\/code>/.exec(html);
+			assert.ok(code, `listing with ${settings}: ${html}`);
+			return code[1];
+		};
+		assert.strictEqual(listing('block=Kernels'),
+			'[Kernels]\n  [diff]\n    type = Diffusion\n    variable = u\n  []\n[]\n');
+		assert.strictEqual(listing('block=BCs/right'),
+			'[BCs/right]\n  type = DirichletBC\n  variable = u\n  boundary = right\n  value = 1\n[]\n');
+		assert.strictEqual(listing('block=Variables Outputs'),
+			'[Variables]\n  [u]\n  []\n[]\n\n[Outputs]\n  exodus = true\n[]\n');
+		assert.strictEqual(listing('block=BCs remove=BCs/left BCs/right/value'),
+			'[BCs]\n  [right]\n    type = DirichletBC\n    variable = u\n    boundary = right\n  []\n[]\n');
+		assert.ok(render(`!listing ${input} block=Nope`).includes('(block not found: Nope)'));
+
+		// A header such as [a/b] opens the blocks a and b.
+		const html = render('!listing test/tests/postprocessors/num_time_steps/numtimesteps.i block=Postprocessors');
+		assert.ok(html.includes('>[Postprocessors/timestep_ctr]\n  type = NumTimeSteps\n[]\n<'));
+
+		// Blocks can come from an included file.
+		assert.ok(render('!listing test/tests/kernels/conservative_advection/full_upwinding_1D.i block=BCs')
+			.includes('>[BCs]\n  [u_injection_left]\n    type = InflowBC\n'));
+	});
 });

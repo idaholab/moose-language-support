@@ -9,6 +9,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type MarkdownIt = require('markdown-it');
+import { extractBlocks, readInput, removeBlocks } from './hit';
 import { pushEquation } from './math';
 import { findContent, findProjectFile } from './repo';
 import { addFloat, DocState, docState, documentPath, parseSettings, relativeHref } from './state';
@@ -173,7 +174,11 @@ function renderListing(md: MarkdownIt): RenderRule {
         if (!file)
             return placeholderHtml(md, `!listing ${name} (file not found)`);
         try {
-            fence.content = extract(fs.readFileSync(file, 'utf8'), settings) + '\n';
+            // As in MooseDocs, block= and remove= apply to input files and replace the other settings.
+            const hit = /\.(i|hit)$|tests$/.test(file) && (settings.block || settings.remove);
+            fence.content = (hit
+                ? removeBlocks(extractBlocks(readInput(file), settings.block ?? ''), settings.remove ?? '')
+                : extract(fs.readFileSync(file, 'utf8'), settings)) + '\n';
         } catch (err) {
             return placeholderHtml(md, `!listing ${name} (${(err as Error).message})`);
         }
