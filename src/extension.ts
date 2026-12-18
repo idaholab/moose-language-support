@@ -23,6 +23,8 @@ import {
 } from 'vscode-languageclient/node';
 import { count, error } from 'console';
 import { Message } from 'vscode-jsonrpc';
+import { mooseDocsPlugin } from './moosedocs/plugin';
+import type MarkdownIt = require('markdown-it');
 
 let client: LanguageClient | null = null;
 let currentDocument: TextDocument | null = null;
@@ -443,6 +445,13 @@ export async function activate(context: ExtensionContext) {
     config.update("outline.showProperties", false, false, true);
     config.update("outline.showStrings", false, false, true);
     config.update("gitlens.codeLens.scopes", ['document'], false, true);
+
+    // render MooseDocs syntax in the built-in Markdown preview
+    return {
+        extendMarkdownIt(md: MarkdownIt) {
+            return md.use(mooseDocsPlugin);
+        }
+    };
 }
 
 export function deactivate(): Thenable<void> | undefined {
