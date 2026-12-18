@@ -4,8 +4,8 @@
 //* Licensed under LGPL 2.1, please see LICENSE for details
 //* https://www.gnu.org/licenses/lgpl-2.1.html
 
-// MooseDocs block commands: !media, !listing, !alert, and !equation. Other commands render as a
-// muted one-line placeholder.
+// MooseDocs block commands: !media, !listing, !table, !alert, and !equation. Other commands
+// render as a muted one-line placeholder.
 import * as fs from 'fs';
 import * as path from 'path';
 import type MarkdownIt = require('markdown-it');
@@ -188,6 +188,14 @@ function renderListing(md: MarkdownIt): RenderRule {
     };
 }
 
+/** Parse !table: a caption, numbered when it has an id, above the Markdown table that follows. */
+function table(state: StateBlock, cmd: Command, line: number) {
+    floatOpen(state, cmd, 'table');
+    pushCaption(state, docState(state.env), cmd, 'Table', line);
+    tokenizeLines(state, cmd.contentStart, cmd.contentEnd);
+    state.push('moosedocs_float_close', 'figure', -1);
+}
+
 function alert(state: StateBlock, cmd: Command, line: number) {
     const brand = cmd.subcommand || 'note';
     const box = state.push('moosedocs_alert_open', 'div', 1);
@@ -244,6 +252,7 @@ function commandBlock(state: StateBlock, startLine: number, endLine: number, sil
     if (name === 'media') media(state, cmd, startLine);
     else if (name === 'listing') listing(state, cmd, startLine);
     else if (name === 'alert') alert(state, cmd, startLine);
+    else if (name === 'table') table(state, cmd, startLine);
     else if (name === 'equation') {
         const tex = Array.from({ length: contentEnd - line }, (_, i) => lineText(state, line + i)).join('\n');
         pushEquation(state, tex, cmd.settings.id, [startLine, next]);

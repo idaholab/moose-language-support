@@ -130,6 +130,25 @@ suite('MooseDocs preview', function () {
 			'empty link');
 	});
 
+	test('table captions and references', () => {
+		const html = render([
+			'!table id=tab:demo caption=A *demo* table',
+			'| a | b |',
+			'| - | - |',
+			'| 1 | 2 |',
+			'',
+			'!table caption=Unnumbered',
+			'| c |',
+			'| - |',
+			'',
+			'See [tab:demo].',
+		].join('\n'));
+		assert.ok(html.includes('<figure class="moosedocs-float moosedocs-table" id="tab:demo">\n<figcaption>\n'
+			+ '<span class="moosedocs-caption-prefix">Table 1: </span>A <em>demo</em> table</figcaption>\n<table>'));
+		assert.ok(html.includes('<figcaption>Unnumbered</figcaption>\n<table>'), 'caption without an id');
+		assert.ok(html.includes('<a href="#tab:demo" class="moosedocs-ref" data-href="#tab:demo">Table 1</a>'));
+	});
+
 	test('listing block= and remove= on input files', () => {
 		const input = 'test/tests/kernels/simple_diffusion/simple_diffusion.i';
 		const listing = (settings) => {

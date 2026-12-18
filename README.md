@@ -55,7 +55,7 @@ Syntax highlighting for:
 The built-in Markdown preview ("Markdown: Open Preview to the Side") renders the MooseDocs syntax of MOOSE documentation pages:
 
 * `\begin{equation}`, `!equation`, `$$...$$`, and `$...$` math, rendered with KaTeX. Equations with a `\label` or `id` get a number, and `[eq:name]` links to them.
-* `!media` images and videos with captions, and `!listing` code blocks with the `line`, `start`, `end`, `include-start`, `include-end`, and `re` settings. For input files, `block` and `remove` select the blocks and parameters to show. `[id]` links to a numbered figure or listing.
+* `!media` images and videos with captions, and `!listing` code blocks with the `line`, `start`, `end`, `include-start`, `include-end`, and `re` settings. For input files, `block` and `remove` select the blocks and parameters to show. `!table` captions for the Markdown table that follows. `[id]` links to a numbered figure, listing, or table.
 * `!alert` callouts, and `[!cite]`, `[!param]`, and `[!ac]` as styled text.
 * Links to pages by file name, such as `[](Diffusion.md)`. An empty link shows the page title.
 * Other commands, such as `!syntax`, as a muted placeholder.
