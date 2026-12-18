@@ -8,6 +8,7 @@
 * Document outlines for MOOSE input files
 * Show parameter and object documentation on mouse hover
 * C++ class snippets for MOOSE development
+* Render MooseDocs pages in the Markdown preview
 
 ### Autocomplete
 
@@ -48,6 +49,20 @@ Syntax highlighting for:
 * Highlight valid Function Parser functions in parameter strings
 * Highlight valid parameters for shape function family/order and element type
 * Numbers and constants (true/false)
+
+### MooseDocs preview
+
+The built-in Markdown preview ("Markdown: Open Preview to the Side") renders the MooseDocs syntax of MOOSE documentation pages:
+
+* `\begin{equation}`, `!equation`, `$$...$$`, and `$...$` math, rendered with KaTeX. Equations with a `\label` or `id` get a number, and `[eq:name]` links to them.
+* `!media` images and videos with captions, and `!listing` code blocks with the `line`, `start`, `end`, `include-start`, `include-end`, and `re` settings. `[id]` links to a numbered figure or listing.
+* `!alert` callouts, and `[!cite]`, `[!param]`, and `[!ac]` as styled text.
+* Links to pages by file name, such as `[](Diffusion.md)`. An empty link shows the page title.
+* Other commands, such as `!syntax`, as a muted placeholder.
+
+Pages, media, and listings are found as MooseDocs finds them, in the `doc/content` directories and the git repository of the page. Open the repository as the workspace so that the preview can load the images. Set `"markdown.math.enabled": false` so that only this extension renders math.
+
+To test the preview against a MOOSE checkout (`$MOOSE_DIR`, or `../moose` by default), run `npm run test-moosedocs`.
 
 ## MOOSE
 
