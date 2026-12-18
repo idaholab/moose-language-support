@@ -401,8 +401,10 @@ async function pickServer() {
 }
 
 export async function activate(context: ExtensionContext) {
+    // Other files, such as Markdown in the preview, can activate the extension. Only a MOOSE input
+    // starts the server.
     let editor = window.activeTextEditor;
-    if (editor)
+    if (editor && editor.document.languageId === 'moose')
         currentDocument = editor.document;
     my_context = context;
     pickServer();
