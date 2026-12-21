@@ -23,6 +23,8 @@ import {
 } from 'vscode-languageclient/node';
 import { count, error } from 'console';
 import { Message } from 'vscode-jsonrpc';
+import { mooseDocsPlugin } from './moosedocs/plugin';
+import type MarkdownIt = require('markdown-it');
 
 let client: LanguageClient | null = null;
 let currentDocument: TextDocument | null = null;
@@ -401,8 +403,10 @@ async function pickServer() {
 }
 
 export async function activate(context: ExtensionContext) {
+    // Other files, such as Markdown in the preview, can activate the extension. Only a MOOSE input
+    // starts the server.
     let editor = window.activeTextEditor;
-    if (editor)
+    if (editor && editor.document.languageId === 'moose')
         currentDocument = editor.document;
     my_context = context;
     pickServer();
@@ -441,6 +445,13 @@ export async function activate(context: ExtensionContext) {
     config.update("outline.showProperties", false, false, true);
     config.update("outline.showStrings", false, false, true);
     config.update("gitlens.codeLens.scopes", ['document'], false, true);
+
+    // render MooseDocs syntax in the built-in Markdown preview
+    return {
+        extendMarkdownIt(md: MarkdownIt) {
+            return md.use(mooseDocsPlugin);
+        }
+    };
 }
 
 export function deactivate(): Thenable<void> | undefined {
